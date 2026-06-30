@@ -16,22 +16,26 @@ const Orders = () => {
       }
       
       const response = await axios.post(backendUrl + '/api/order/userorders', {}, {headers:{token}})
+      console.log('Orders response:', response.data)
       if (response.data.success) {
         let allOrdersItem = []
-        response.data.Orders.map((order)=> {
-          order.items.map((item) => {
-            item['status'] = order.status
-            item['payment'] = order.payment
-            item['paymentMethod'] = order.paymentMethod
-            item['date'] = order.date
-            allOrdersItem.push(item)
-          })
+        response.data.orders.forEach((order) => {
+          if (Array.isArray(order.items)) {
+            order.items.forEach((item) => {
+              item['status'] = order.status
+              item['payment'] = order.payment
+              item['paymentMethod'] = order.paymentMethod
+              item['date'] = order.date
+              allOrdersItem.push(item)
+            })
+          }
         })
+        console.log('Processed allOrdersItem:', allOrdersItem)
         setorderData(allOrdersItem.reverse())
       }
 
     } catch (error) {
-      
+      console.error('Error fetching orders:', error)
     }
   }
 
@@ -58,7 +62,7 @@ const Orders = () => {
 
               <img
                 className="w-16 sm:w-20 object-cover"
-                src={item.image[0]}
+                src={item.image?.[0]}
                 alt=""
               />
 
