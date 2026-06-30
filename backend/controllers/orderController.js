@@ -1,4 +1,5 @@
 import orderModel from "../models/orderModel.js";
+import productModel from "../models/productModel.js";
 
 //Global variables
 const currency = 'Rs'
@@ -10,6 +11,25 @@ const placeOrder = async (req,res) => {
 
     try {
         const {userId,items,amount,address} = req.body;
+
+        // Validate stock for all items
+        for (const item of items) {
+            const product = await productModel.findById(item._id)
+            if (!product) {
+                return res.json({ success: false, message: `Product not found: ${item._id}` })
+            }
+            const available = product.stock?.[item.size] ?? 0
+            if (available < item.quantity) {
+                return res.json({ success: false, message: `Insufficient stock for ${product.name} (${item.size}). Available: ${available}` })
+            }
+        }
+
+        // Deduct stock for all items
+        for (const item of items) {
+            await productModel.findByIdAndUpdate(item._id, {
+                $inc: { [`stock.${item.size}`]: -item.quantity }
+            })
+        }
 
         const orderData = {
             userId,

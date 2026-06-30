@@ -6,7 +6,7 @@ import productModel from "../models/productModel.js"
 const addProduct = async (req, res) => {
     try {
 
-        const { name, description, price, category, subCategory, sizes, bestSeller } = req.body
+        const { name, description, price, category, subCategory, sizes, bestSeller, stock } = req.body
 
         const image1 = req.files?.image1?.[0]
         const image2 = req.files?.image2?.[0]
@@ -32,6 +32,7 @@ const addProduct = async (req, res) => {
             sizes: JSON.parse(sizes),
             bestSeller: bestSeller === "true" ? true : false,
             image: imagesUrl,
+            stock: stock ? JSON.parse(stock) : {},
             date: Date.now()
         }
 
@@ -98,5 +99,54 @@ const singleProduct = async (req,res) => {
         res.json({ success: false, message: error.message })
     }
 }
+// function for rating a product
+const rateProduct = async (req, res) => {
+    try {
+        const { productId, rating, userId } = req.body;
+        
+        const product = await productModel.findById(productId);
+        if (!product) {
+            return res.json({ success: false, message: "Product not found" });
+        }
+        
+        // Find if user already rated this product
+        const existingRatingIndex = product.ratings.findIndex(r => r.userId === userId);
+        
+        if (existingRatingIndex >= 0) {
+            // Update existing rating
+            product.ratings[existingRatingIndex].rating = Number(rating);
+        } else {
+            // Add new rating
+            product.ratings.push({ userId, rating: Number(rating) });
+        }
+        
+        // Mongoose needs to know the array was modified since we might be mutating an object inside it
+        product.markModified('ratings');
+        await product.save();
+        
+        res.json({ success: true, message: "Rating submitted successfully", product });
 
-export {listProduct,addProduct,removeProduct,singleProduct}
+    } catch (error) {
+        console.log(error);
+        res.json({ success: false, message: error.message });
+    }
+}
+
+const updateStock = async (req, res) => {
+    try {
+        const { productId, stock } = req.body
+        const product = await productModel.findById(productId)
+        if (!product) {
+            return res.json({ success: false, message: "Product not found" })
+        }
+        product.stock = stock
+        product.markModified('stock')
+        await product.save()
+        res.json({ success: true, message: "Stock updated successfully" })
+    } catch (error) {
+        console.log(error)
+        res.json({ success: false, message: error.message })
+    }
+}
+
+export {listProduct,addProduct,removeProduct,singleProduct,rateProduct,updateStock}

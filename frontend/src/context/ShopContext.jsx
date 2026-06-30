@@ -25,6 +25,12 @@ const ShopContextProvider = (props) => {
             return;
         }
 
+        const product = products.find(p => p._id === itemId);
+        if (product && (product.stock?.[size] ?? 0) === 0) {
+            toast.error('This size is out of stock');
+            return;
+        }
+
         let cartData = structuredClone(cartItems);
 
         if (cartData[itemId]) {

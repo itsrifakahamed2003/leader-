@@ -11,6 +11,8 @@ const productSchema = new mongoose.Schema({
     bestSeller: { type: Boolean,
          default: false
      },
+    ratings: { type: Array, default: [] },
+    stock: { type: Object, default: {} },
     date: { type: Number , required: true },
 })
 

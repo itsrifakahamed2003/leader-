@@ -22,6 +22,7 @@ const Add = ({token}) => {
   const [price, setPrice] = useState("");
   const [sizes, setSizes] = useState([]);
   const [bestSeller, setBestSeller] = useState(false);
+  const [stock, setStock] = useState({});
 
  const onSubmitHandler = async (e) => {
   e.preventDefault();
@@ -36,6 +37,7 @@ const Add = ({token}) => {
     formData.append("price", price);
     formData.append("sizes", JSON.stringify(sizes));
     formData.append("bestSeller", bestSeller);
+    formData.append("stock", JSON.stringify(stock));
 
     if (image1) formData.append("image1", image1);
     if (image2) formData.append("image2", image2);
@@ -56,6 +58,8 @@ const Add = ({token}) => {
       setImage3(false);
       setImage4(false);
       setPrice("");
+      setSizes([]);
+      setStock({});
 
     }else{
       toast.error(response.data.message)
@@ -150,6 +154,27 @@ const Add = ({token}) => {
       </div>
     </div>
     
+
+    {sizes.length > 0 && (
+      <div className='w-full'>
+        <p className='mb-2'>Stock per Size</p>
+        <div className='flex flex-wrap gap-4'>
+          {sizes.map(s => (
+            <div key={s} className='flex items-center gap-2'>
+              <label className='w-8 font-medium'>{s}</label>
+              <input
+                type='number'
+                min='0'
+                placeholder='0'
+                value={stock[s] ?? ''}
+                onChange={e => setStock(prev => ({ ...prev, [s]: Number(e.target.value) }))}
+                className='w-20 px-2 py-1 border text-sm'
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
 
     <div className='flex gap-2 mt-2'>
       <input onChange={(e)=>setBestSeller(prev => !prev)} checked={bestSeller} type="checkbox" id="bestSeller" />
