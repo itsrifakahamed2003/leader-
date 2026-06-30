@@ -7,6 +7,7 @@ import userRouter from './routes/userRoute.js';
 import productRouter from './routes/productRoute.js';
 import dotenv from 'dotenv'
 import cartRouter from './routes/cartRoute.js';
+import orderRouter from './routes/orderRoute.js';
 
 dotenv.config()
 
@@ -26,6 +27,7 @@ app.use(cors());
 app.use('/api/user',userRouter)
 app.use('/api/product',productRouter)
 app.use('/api/cart', cartRouter)
+app.use('/api/order',orderRouter)
 
 // Routes
 app.get('/', (req, res) => {
